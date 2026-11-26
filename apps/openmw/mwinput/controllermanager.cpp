@@ -12,17 +12,6 @@ namespace
     HidSixAxisSensorHandle sSwitchGyroPro{};
 }
 #endif
-    void ControllerManager::enableGyroSensor()
-    {
-        mGyroAvailable = false;
-#ifdef __SWITCH__
-        hidGetSixAxisSensorHandles(&sSwitchGyroHandheld, 1, HidNpadIdType_Handheld, HidNpadStyleTag_NpadHandheld);
-        hidStartSixAxisSensor(sSwitchGyroHandheld);
-        hidGetSixAxisSensorHandles(&sSwitchGyroPro, 1, HidNpadIdType_No1, HidNpadStyleTag_NpadFullKey);
-        hidStartSixAxisSensor(sSwitchGyroPro);
-        mGyroAvailable = true;
-        return;
-#endif
 #include <components/debug/debuglog.hpp>
 #include <components/esm/refid.hpp>
 #include <components/files/conversion.hpp>
