@@ -4,6 +4,28 @@
 #include <MyGUI_InputManager.h>
 
 #include <SDL.h>
+#ifdef __SWITCH__
+#include <switch.h>
+namespace
+{
+    HidSixAxisSensorHandle sSwitchGyroHandheld{};
+    HidSixAxisSensorHandle sSwitchGyroPro{};
+}
+#endif
+    void ControllerManager::enableGyroSensor()
+    {
+        mGyroAvailable = false;
+#ifdef __SWITCH__
+        hidGetSixAxisSensorHandles(&sSwitchGyroHandheld, 1, HidNpadIdType_Handheld, HidNpadStyleTag_NpadHandheld);
+        hidStartSixAxisSensor(sSwitchGyroHandheld);
+        hidGetSixAxisSensorHandles(&sSwitchGyroPro, 1, HidNpadIdType_No1, HidNpadStyleTag_NpadFullKey);
+        hidStartSixAxisSensor(sSwitchGyroPro);
+        mGyroAvailable = true;
+        return;
+#endif
+        SDL_GameController* cntrl = mBindingsManager->getControllerOrNull();
+        // ... дальше старый код без изменений
+
 
 #include <components/debug/debuglog.hpp>
 #include <components/esm/refid.hpp>
@@ -482,6 +504,15 @@ namespace MWInput
     void ControllerManager::enableGyroSensor()
     {
         mGyroAvailable = false;
+#ifdef __SWITCH__
+        hidGetSixAxisSensorHandles(&sSwitchGyroHandheld, 1, HidNpadIdType_Handheld, HidNpadStyleTag_NpadHandheld);
+        hidStartSixAxisSensor(sSwitchGyroHandheld);
+        hidGetSixAxisSensorHandles(&sSwitchGyroPro, 1, HidNpadIdType_No1, HidNpadStyleTag_NpadFullKey);
+        hidStartSixAxisSensor(sSwitchGyroPro);
+        mGyroAvailable = true;
+        return;
+#endif
+
         SDL_GameController* cntrl = mBindingsManager->getControllerOrNull();
         if (!cntrl)
             return;
@@ -502,6 +533,22 @@ namespace MWInput
 
     std::array<float, 3> ControllerManager::getGyroValues() const
     {
+#ifdef __SWITCH__
+        HidSixAxisSensorState state{};
+        size_t count = hidGetSixAxisSensorStates(sSwitchGyroHandheld, &state, 1);
+        if (count == 0)
+            count = hidGetSixAxisSensorStates(sSwitchGyroPro, &state, 1);
+        if (count > 0)
+        {
+            constexpr float revToRad = 2.0f * 3.14159265f;
+            return std::array<float, 3>({
+                state.angular_velocity.x * revToRad,
+                state.angular_velocity.y * revToRad,
+                state.angular_velocity.z * revToRad
+            });
+        }
+        return std::array<float, 3>({ 0.f, 0.f, 0.f });
+#endif
         float gyro[3] = { 0.f };
         SDL_GameController* cntrl = mBindingsManager->getControllerOrNull();
         if (cntrl && mGyroAvailable)
