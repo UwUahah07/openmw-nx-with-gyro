@@ -23,10 +23,6 @@ namespace
         mGyroAvailable = true;
         return;
 #endif
-        SDL_GameController* cntrl = mBindingsManager->getControllerOrNull();
-        // ... дальше старый код без изменений
-
-
 #include <components/debug/debuglog.hpp>
 #include <components/esm/refid.hpp>
 #include <components/files/conversion.hpp>
