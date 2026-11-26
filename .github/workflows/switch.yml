@@ -1,0 +1,46 @@
+name: Build Switch NRO
+
+on:
+  push:
+    branches:
+      - switch-0.51
+  workflow_dispatch:
+
+jobs:
+  build-switch:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Switch dependencies
+        run: |
+          dkp-pacman -Syu --needed --noconfirm \
+            switch-dev \
+            switch-sdl2 \
+            switch-mesa \
+            switch-ffmpeg \
+            switch-openal-soft \
+            switch-lz4 \
+            switch-freetype \
+            switch-libpng \
+            switch-libjpeg-turbo \
+            switch-liblua51 \
+            switch-bzip2 \
+            switch-zlib
+
+      - name: Build OpenMW for Switch
+        run: |
+          chmod +x switch/build.sh
+          bash switch/build.sh
+
+      - name: Upload Switch build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: openmw-switch-nro
+          path: |
+            build-switch/openmw.nro
+            build-switch/sdcard/
